@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>הצוות הטכנולוגי – מבנה ותהליכי עבודה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1F3864;
+    --blue:#2E5395;
+    --light:#E8EDF7;
+    --tint:#F3F6FB;
+    --ai:#E9EFFB;
+    --line:#C9D3E4;
+    --border:#D6DCE8;
+    --text:#1a1a1a;
+    --muted:#6b7280;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Heebo', Arial, sans-serif;
+    color:var(--text);
+    background:#fff;
+    padding:26px 24px 40px;
+  }
+  .page{max-width:1240px; margin:0 auto;}
+
+  h1{font-size:24px; font-weight:700; color:var(--navy); line-height:1.3;}
+
+  /* ===== לשוניות ===== */
+  .tabs{display:flex; gap:6px; margin:16px 0 22px; border-bottom:2px solid var(--navy);}
+  .tab-btn{
+    border:1.5px solid var(--border); border-bottom:none; background:#fff;
+    border-radius:9px 9px 0 0; padding:8px 18px; font-family:inherit;
+    font-size:13.5px; font-weight:600; color:var(--muted); cursor:pointer;
+  }
+  .tab-btn:hover{color:var(--navy); background:var(--tint);}
+  .tab-btn.on{background:var(--navy); color:#fff; border-color:var(--navy);}
+  .tabpane{display:none;}
+  .tabpane.on{display:block;}
+  .pane-note{font-size:12px; color:var(--muted); margin-bottom:16px; line-height:1.6;}
+
+  /* ===== מקרא ===== */
+  .legend{display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; font-size:11.5px; color:var(--muted); margin-bottom:24px;}
+  .legend .item{display:flex; align-items:center; gap:5px;}
+  .legend .swatch{display:inline-block; width:14px; height:10px; border-radius:3px; background:var(--tint); border:1px solid var(--border);}
+  .legend .swatch.ai-s{background:var(--ai); border-color:var(--blue);}
+  .legend .dash{display:inline-block; width:16px; height:10px; border-radius:3px; border:1.5px dashed var(--blue);}
+
+  .chip{display:inline-block; font-size:10.5px; font-weight:500; border-radius:20px; padding:1px 8px 2px; line-height:1.5; white-space:nowrap;}
+  .chip.mate{background:var(--blue); color:#fff;}
+  .chip.proj{background:#fff; color:var(--blue); border:1px solid var(--blue);}
+  .chip.free{background:#fff; color:var(--muted); border:1px solid var(--border);}
+  .chip.hiring{background:#fff; color:var(--navy); border:1.5px dashed var(--blue); font-weight:600;}
+  .chip.contract{background:var(--light); color:var(--navy); font-weight:600;}
+  .chip.ai-c{background:var(--navy); color:#fff; font-weight:600;}
+
+  /* ===== עץ ===== */
+  .root-row{display:flex; justify-content:center;}
+  .root-card{
+    background:var(--navy); color:#fff; border-radius:10px;
+    padding:14px 34px 12px; text-align:center; box-shadow:0 2px 8px rgba(31,56,100,.25);
+  }
+  .root-card .name{font-size:17px; font-weight:700;}
+  .root-card .role{font-size:12.5px; font-weight:300; opacity:.92; margin-top:1px;}
+  .root-card a.jd{color:#fff; opacity:.85; font-size:11px; text-decoration:underline; text-underline-offset:3px; cursor:pointer;}
+  .root-card a.jd:hover{opacity:1;}
+  .stem{width:0; height:26px; border-left:2px solid var(--line); margin:0 auto;}
+
+  ul.teams, ul.adjacent-grid{list-style:none; display:flex; align-items:stretch; position:relative; padding:0;}
+  ul.teams::before{content:none;}
+  ul.teams > li, ul.adjacent-grid > li{flex:1 1 0; min-width:240px; padding:0 7px; position:relative;}
+  ul.teams > li::before{content:none;}
+  ul.adjacent-grid > li{padding-top:34px;}
+  ul.adjacent-grid > li.filled::before{content:''; position:absolute; top:0; right:50%; width:0; height:34px; border-left:2px dashed var(--line);}
+
+  .team{border:1.5px solid var(--border); border-radius:10px; background:#fff; height:100%; display:flex; flex-direction:column; overflow:hidden;}
+  .team.new-unit{border-style:dashed; border-color:var(--blue); height:auto;}
+  .team-head{background:var(--light); padding:9px 12px 8px; border-bottom:1.5px solid var(--border);}
+  .team-head .t-name{font-size:14.5px; font-weight:700; color:var(--navy); line-height:1.25;}
+  .team-head .t-domain{font-size:10.5px; color:var(--blue); font-weight:500; margin-top:1px;}
+  .team-head a{color:var(--blue); font-size:10.5px; text-decoration:none; cursor:pointer;}
+  .team-head a:hover{text-decoration:underline;}
+  .team-body{padding:9px 9px 11px; display:flex; flex-direction:column; gap:8px;}
+
+  .person{border:1px solid var(--border); border-radius:8px; padding:8px 10px 9px; background:#fff;}
+  .person.open{border-style:dashed; border-color:var(--blue); background:#fff;}
+  .person.shared{background:#fff;}
+  .person.ai{background:#fff;}
+  .person .name{font-size:13px; font-weight:600; color:var(--text); line-height:1.3;}
+  .person .role{font-size:11.5px; color:var(--blue); line-height:1.35; margin-top:1px;}
+  .person .scope{font-size:10.5px; color:var(--muted); line-height:1.45; margin-top:3px;}
+  .person .split{font-size:10.5px; color:var(--navy); background:var(--light); border-radius:6px; padding:3px 8px; margin-top:6px; line-height:1.5;}
+  .person .meta{display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; align-items:center;}
+  .person .pay{font-size:10.5px; color:var(--muted); margin-top:5px;}
+  .person .pay b{color:var(--text); font-weight:600;}
+  .jd-link{display:inline-block; margin-top:6px; font-size:11px; font-weight:500; color:var(--blue); text-decoration:none; border-bottom:1px solid transparent; cursor:pointer;}
+  .jd-link:hover{border-bottom-color:var(--blue);}
+
+  /* ===== לשונית 2: צוותי עבודה ===== */
+  .wg-row{display:flex; gap:16px; align-items:stretch; flex-wrap:wrap;}
+  .wg-row .team{flex:1 1 300px;}
+  .member{font-size:12px; line-height:1.5; padding:5px 2px; border-bottom:1px solid var(--tint);}
+  .member:last-child{border-bottom:none;}
+  .member b{font-weight:600;}
+  .member span{color:var(--muted); font-size:11px;}
+  .wg-note{font-size:10.5px; color:var(--navy); background:var(--light); border-radius:6px; padding:4px 8px; margin-top:8px; line-height:1.55;}
+  .wg-note a{color:var(--blue); cursor:pointer; font-weight:600; text-decoration:none;}
+  .cadence{
+    border:1.5px solid var(--border); border-radius:10px; background:var(--light);
+    padding:13px 18px; margin-top:18px; font-size:12.5px; line-height:1.8; color:var(--text);
+  }
+  .cadence b{color:var(--navy);}
+
+  /* ===== לשונית 3: תהליכים ===== */
+  h2.sec{font-size:15px; font-weight:700; color:var(--navy); margin:26px 0 10px;}
+  h2.sec:first-child{margin-top:0;}
+  .gov-row{display:flex; gap:16px; flex-wrap:wrap;}
+  .gov-row .team{flex:1 1 300px;}
+  .flow{display:flex; align-items:flex-start; gap:6px; flex-wrap:wrap;}
+  .fcol{flex:1 1 0; min-width:150px; display:flex; flex-direction:column; gap:6px;}
+  .fstep{border:1.5px solid var(--navy); border-radius:9px; padding:9px 10px; text-align:center; font-size:12.5px; font-weight:700; color:var(--navy); background:#fff; line-height:1.4;}
+  .fstep small{display:block; font-weight:400; color:var(--muted); font-size:10.5px; margin-top:2px; line-height:1.5;}
+  .fnote{border:1px dashed var(--line); border-radius:8px; padding:6px 9px; font-size:10.5px; color:var(--muted); background:#FBFCFE; line-height:1.55;}
+  .fnote b{color:var(--navy); font-weight:600;}
+  .farrow{align-self:flex-start; padding-top:14px; font-size:17px; color:var(--blue); font-weight:700;}
+
+  /* ===== מפל התהליכים ===== */
+  .cascade{display:flex; flex-direction:column;}
+  .stage{
+    border:1.5px solid var(--border); border-radius:10px; background:#fff;
+    padding:11px 14px 14px; position:relative;
+  }
+  .stage.lvl2{background:var(--tint);}
+  .stage.lvl3{border-color:var(--blue); background:#FBFCFE;}
+  .stage.nested{margin-right:30px;}
+  .stage-head{display:flex; align-items:baseline; gap:9px; margin-bottom:10px; flex-wrap:wrap;}
+  .stage-badge{
+    width:21px; height:21px; border-radius:50%; background:var(--navy); color:#fff;
+    font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center;
+    flex:none; align-self:center;
+  }
+  .stage-title{font-size:14px; font-weight:700; color:var(--navy);}
+  .stage-sub{font-size:11px; color:var(--muted);}
+  .stage-owner{
+    font-size:10.5px; font-weight:600; color:var(--blue); background:var(--light);
+    border-radius:20px; padding:1px 9px 2px; margin-right:auto;
+  }
+  .connector{height:16px; width:0; border-left:2px solid var(--line); margin:0 auto;}
+  .connector.dash{border-left-style:dashed; border-color:var(--blue); height:20px;}
+  .loop-tag{
+    display:inline-block; font-size:10.5px; font-weight:600; color:var(--blue);
+    border:1px dashed var(--blue); border-radius:6px; padding:2px 9px; background:#fff;
+  }
+  .loop-row{display:flex; justify-content:center; margin:-1px 0 3px;}
+  .lanes{display:flex; flex-wrap:wrap; gap:6px; margin-top:9px;}
+  .lane{
+    flex:1 1 150px; border:1px solid var(--border); border-radius:7px; background:#fff;
+    padding:6px 9px 7px; font-size:11.5px; line-height:1.45;
+  }
+  .lane b{display:block; font-size:12px; color:var(--navy); font-weight:600;}
+  .lane span{color:var(--muted); font-size:10.5px;}
+
+  /* מסלול כפול */
+  .tracks{display:flex; gap:12px; flex-wrap:wrap; margin-top:4px;}
+  .track{
+    flex:1 1 300px; border:1.5px solid var(--blue); border-radius:9px; background:#fff;
+    padding:9px 12px 10px;
+  }
+  .track.delivery{border-color:var(--navy);}
+  .track-head{font-size:12.5px; font-weight:700; color:var(--blue);}
+  .track.delivery .track-head{color:var(--navy);}
+  .track-owner{
+    display:inline-block; font-size:12px; font-weight:700; color:#fff; background:var(--blue);
+    border-radius:20px; padding:1px 11px 2px; margin:5px 0 7px;
+  }
+  .track.delivery .track-owner{background:var(--navy);}
+  .track-line{font-size:11.5px; line-height:1.6; color:#1a1a1a;}
+  .track-line b{color:var(--navy); font-weight:600;}
+  .track-feed{
+    margin-top:7px; font-size:10.5px; font-weight:600; color:var(--blue);
+    background:var(--light); border-radius:6px; padding:3px 9px; display:inline-block;
+  }
+
+  /* שערים וסדירויות */
+  .fnote.gate{border-style:solid; border-color:var(--blue); background:var(--light); color:#1a1a1a;}
+  .cadence-strip{
+    margin-top:11px; border-top:1.5px dashed var(--line); padding-top:9px;
+    font-size:11.5px; line-height:1.7; color:var(--muted);
+  }
+  .cadence-strip b{color:var(--navy); font-weight:600;}
+
+
+  /* ===== טבלת ימי הצוות ===== */
+  .tablewrap{overflow-x:auto; border:1.5px solid var(--border); border-radius:10px;}
+  table.sched{border-collapse:collapse; width:100%; font-size:12.5px; background:#fff;}
+  table.sched th{background:var(--light); color:var(--navy); font-weight:700; text-align:right; padding:8px 12px; border-bottom:1.5px solid var(--border); white-space:nowrap;}
+  table.sched td{padding:7px 12px; border-bottom:1px solid var(--tint); text-align:right; vertical-align:middle;}
+  table.sched tr:last-child td{border-bottom:none;}
+  table.sched td.d{font-weight:600; white-space:nowrap;}
+  table.sched td.h{color:var(--muted); white-space:nowrap;}
+  table.sched td.n{color:var(--muted); font-size:11.5px; line-height:1.5;}
+  table.sched tr.off td.d, table.sched tr.off td.h{color:#9aa3b2; font-weight:400;}
+  .st{display:inline-block; font-size:11px; font-weight:600; border-radius:20px; padding:2px 10px 3px; white-space:nowrap;}
+  .st.tech{background:var(--navy); color:#fff;}
+  .st.dev{background:#fff; color:var(--blue); border:1.5px solid var(--blue);}
+  .st.off{background:var(--tint); color:var(--muted); border:1px solid var(--border);}
+  .sheet-link{color:var(--blue); font-weight:600; text-decoration:none;}
+  .sheet-link:hover{text-decoration:underline;}
+
+  /* ===== פופ-אפ ===== */
+  .overlay{display:none; position:fixed; inset:0; background:rgba(15,25,45,.45); z-index:50; align-items:center; justify-content:center; padding:20px;}
+  .overlay.on{display:flex;}
+  .modal{background:#fff; border-radius:12px; max-width:660px; width:100%; max-height:82vh; display:flex; flex-direction:column; box-shadow:0 12px 40px rgba(15,25,45,.3);}
+  .modal-head{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:16px 20px 12px; border-bottom:1.5px solid var(--border);}
+  .modal-head h2{font-size:16px; font-weight:700; color:var(--navy); line-height:1.35;}
+  .modal-close{border:none; background:none; font-size:20px; line-height:1; color:var(--muted); cursor:pointer; padding:2px 6px; border-radius:6px;}
+  .modal-close:hover{background:var(--light); color:var(--navy);}
+  .modal-body{padding:14px 20px; overflow-y:auto; font-size:12.5px; line-height:1.75;}
+  .modal-body h3{font-size:12.5px; font-weight:700; color:var(--blue); margin:12px 0 3px;}
+  .modal-body h3:first-child{margin-top:0;}
+  .modal-body p{margin:0 0 8px;}
+  .modal-body ul{margin:0 0 8px; padding-right:18px;}
+  .modal-body li{margin-bottom:3px;}
+  .modal-foot{padding:10px 20px 14px; border-top:1.5px solid var(--border); font-size:11.5px;}
+  .modal-foot a{color:var(--blue); font-weight:500;}
+
+  @media (max-width:1100px){
+    ul.teams{flex-wrap:wrap;}
+    ul.teams::before, ul.teams > li::before{display:none;}
+    ul.teams > li{flex:1 1 300px; padding-top:14px;}
+    .stem{display:none;}
+    ul.adjacent-grid{flex-wrap:wrap;}
+    ul.adjacent-grid > li{padding-top:14px;}
+    ul.adjacent-grid > li.filled::before{display:none;}
+    ul.adjacent-grid > li:not(.filled){display:none;}
+    ul.adjacent-grid > li.filled{flex:1 1 300px;}
+    .farrow{display:none;}
+    .fcol{flex:1 1 100%;}
+  }
+  @media print{
+    body{padding:10mm;}
+    .team, .person{break-inside:avoid;}
+    .tabs{display:none;}
+    .tabpane{display:block !important; page-break-after:always;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>פיתוח טכנולוגי – תרשים ארגוני</h1>
+
+  <div class="tabs">
+    <button class="tab-btn on" data-tab="t1">מבנה צוות</button>
+    <button class="tab-btn" data-tab="t2">ממשקים וצוותי עבודה</button>
+      <button class="tab-btn" data-tab="t3">סדירויות</button>
+  </div>
+
+  <!-- ============ לשונית 1: מבנה צוות ============ -->
+  <div class="tabpane on" id="t1">
+
+    <div class="legend">
+      <span class="item"><span class="dash"></span> תקן בגיוס / אזור משיק</span>
+      <span class="item">↓ ↑ תפקיד מפוצל — הופעה נוספת בתרשים</span>
+      <span class="item"><b style="color:var(--blue)">תיאור תפקיד ▸</b> נפתח בחלון</span>
+    </div>
+
+
+    <ul class="teams">
+
+      <!-- צוות פיתוח -->
+      <li>
+        <div class="team">
+          <div class="team-head">
+            <div class="t-name">צוות פיתוח</div>
+            <div class="t-domain">תחום טכנולוגי</div>
+          </div>
+          <div class="team-body">
+            <div class="person ai">
+              <div class="name">ידידיה הריס</div>
+              <div class="role"><span dir="ltr">AI Tech Lead</span> · מתכלל מערכות ה־AI</div>
+              <div class="pay"><b>100% משרה</b></div>
+              <a class="jd-link" data-jd="ai2027">תיאור תפקיד ▸</a>
+            </div>
+            <div class="person">
+              <div class="name">רון אליאב</div>
+              <div class="role"><span dir="ltr">GenAI Software Developer</span></div>
+              <div class="pay"><b>20% משרה (יום בשבוע)</b></div>
+            </div>
+            <div class="person">
+              <div class="name">עידו שמיר</div>
+              <div class="role"><span dir="ltr">GenAI Software Developer</span></div>
+              <div class="pay"><b>40% משרה</b></div>
+            </div>
+            <div class="person">
+              <div class="name">יעקב סובולב</div>
+              <div class="role"><span dir="ltr">GenAI Software Developer</span></div>
+            </div>
+            <div class="person">
+              <div class="name">אבירם אהרוני</div>
+              <div class="role"><span dir="ltr">Data Analyst</span></div>
+              <div class="pay"><b>100% משרה</b></div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <!-- צוות מוצר -->
+      <li>
+        <div class="team">
+          <div class="team-head">
+            <div class="t-name">צוות מוצר</div>
+            <div class="t-domain">תחום טכנולוגי · <a href="https://docs.google.com/document/d/1S70XT3BnNAHdbLkRQx6_NOuhizeHGE8FYO7aqcJ9zG8/edit" target="_blank">הצעת חלוקת הפרויקטים ↗</a></div>
+          </div>
+          <div class="team-body">
+            <div class="person">
+              <div class="name">רונה סדן</div>
+              <div class="role">מנהלת מוצר – למידה</div>
+              <div class="pay"><b>משרה מלאה</b></div>
+              <div class="scope">מורה מקצועי · צד תלמיד · תוכן וספרייה · אזורי 200אפס</div>
+            </div>
+            <div class="person open">
+              <div class="name">מנהל/ת מוצר – ניהול פדגוגי</div>
+              <div class="role">תקן בתהליך גיוס</div>
+              <div class="pay"><b>משרה מלאה</b></div>
+              <div class="scope">מחנך ומנטור · ניהול ביה"ס · מטה ונתונים · הורים · הכשרות</div>
+            </div>
+            <div class="person ai">
+              <div class="name">ניצן רוזנפלד</div>
+              <div class="role"><span dir="ltr">AI Product</span> · אפיון כלי AI</div>
+              <div class="pay"><b>100% משרה</b></div>
+              <div class="split">שלושה ימים בשבוע כאן · יומיים בפיתוח תוכן יסודי ↓</div>
+              <a class="jd-link" data-jd="nitzan">תיאור תפקיד ▸</a>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <!-- צוות הערכה דיגיטלית -->
+      <li>
+        <div class="team">
+          <div class="team-head">
+            <div class="t-name">צוות הערכה דיגיטלית</div>
+            <div class="t-domain">תחום הערכה דיגיטלית</div>
+          </div>
+          <div class="team-body">
+            <div class="person">
+              <div class="name">מאיה בר</div>
+              <div class="role">מנהלת תחום הערכה דיגיטלית</div>
+              <div class="pay"><b>משרה מלאה</b></div>
+              <div class="split">חצי מהזמן כאן · חצי בהערכה דיסציפלינרית ↓</div>
+              <a class="jd-link" data-jd="maya">תיאור תפקיד ▸</a>
+            </div>
+            <div class="person">
+              <div class="name">עינת נוטע קורן</div>
+              <div class="role">מומחית הערכה</div>
+              <div class="pay"><b>20% משרה</b></div>
+            </div>
+            <div class="person">
+              <div class="name">אלה אנגל</div>
+              <div class="role">מומחית אנליטיקות למידה</div>
+              <div class="pay"><b>12% משרה (5 ש"ש)</b></div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+      <!-- צוות תמיכה -->
+      <li>
+        <div class="team">
+          <div class="team-head">
+            <div class="t-name">צוות תמיכה</div>
+            <div class="t-domain">תחום תמיכה</div>
+          </div>
+          <div class="team-body">
+            <div class="person">
+              <div class="name">יגאל זמיר</div>
+              <div class="role">תמיכה טכנית</div>
+            </div>
+            <div class="person">
+              <div class="name">אהוד סיאני</div>
+              <div class="role">תמיכה טכנית והדרכות</div>
+              <div class="pay"><b>100% משרה</b></div>
+            </div>
+            <div class="person">
+              <div class="name">טל שלום</div>
+              <div class="role">תמיכה טכנית והדרכות</div>
+              <div class="pay"><b>100% משרה</b></div>
+            </div>
+            <div class="person open">
+              <div class="name">נציג/ת תמיכה — משמרות ערב</div>
+              <div class="role">תקן בתהליך גיוס</div>
+              <div class="pay"><b>משרה חלקית</b></div>
+            </div>
+            <div class="person">
+              <div class="name">איתי מרקוביץ</div>
+              <div class="role">תמיכה טכנית · ימי שישי + ממלא מקום</div>
+              <div class="pay"><b>משרה חלקית</b></div>
+            </div>
+          </div>
+        </div>
+      </li>
+
+    </ul>
+
+    <!-- אזורים משיקים -->
+    <ul class="adjacent-grid">
+      <li></li>
+      <li class="filled">
+        <div class="team new-unit">
+          <div class="team-head">
+            <div class="t-name">פיתוח תוכן יסודי</div>
+            <div class="t-domain">אזור משיק · יחידה חדשה בצוות הדיגיטלי</div>
+          </div>
+          <div class="team-body">
+            <div class="person">
+              <div class="name">שונתן ליפסקי</div>
+              <div class="role">אפליקציות ומשחקים · פיתוח דיגיטלי ליסודי</div>
+              <div class="pay"><b>80% משרה</b></div>
+              <div class="split">יומיים בשבוע כאן · שאר השבוע בטכנופדגוגיה בצוות הדיגיטלי</div>
+              <a class="jd-link" data-jd="shonatan">הגדרת תפקיד ▸</a>
+            </div>
+            <div class="person shared">
+              <div class="name">ניצן רוזנפלד</div>
+              <div class="role">אפיון כלי AI</div>
+              <div class="split">יומיים בשבוע כאן · שלושה ימים בצוות המוצר ↑</div>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="filled">
+        <div class="team new-unit">
+          <div class="team-head">
+            <div class="t-name">הערכה דיסציפלינרית</div>
+            <div class="t-domain">אזור משיק · עבודה מול צוותי הדיסציפלינות</div>
+          </div>
+          <div class="team-body">
+            <div class="person shared">
+              <div class="name">מאיה בר</div>
+              <div class="role">הערכה דיסציפלינרית</div>
+              <div class="split">חצי מהזמן כאן · חצי בצוות הערכה דיגיטלית ↑</div>
+              <a class="jd-link" data-jd="maya">תיאור תפקיד ▸</a>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li></li>
+    </ul>
+  </div>
+
+  <!-- ============ לשונית 2: ממשקים וצוותי עבודה ============ -->
+  <div class="tabpane" id="t2">
+    <div class="pane-note">כל צוות עבודה מנהל את תוכנית העבודה והסדירויות שלו. הצוותים חוצים את מבנה הצוותים הארגוני ומחברים בין אנשים סביב תחומי הליבה — לכל צוות אחריות טכנולוגית ואחריות מוצרית מוגדרות.</div>
+
+    <div class="wg-row">
+
+      <div class="team">
+        <div class="team-head">
+          <div class="t-name">צוות AI</div>
+          <div class="t-domain">פיתוח, טיוב והטמעה של מערכות ה־AI</div>
+        </div>
+        <div class="team-body">
+          <div class="member"><b>ידידיה הריס</b> <span>· אחראי טכנולוגי</span></div>
+          <div class="member"><b>ניצן רוזנפלד</b> <span>· אחראית <span dir="ltr">Product</span></span></div>
+          <div class="member"><b>רון אליאב</b> <span>· <span dir="ltr">GenAI Developer</span></span></div>
+          <div class="member"><b>עידו שמיר</b> <span>· <span dir="ltr">GenAI Developer</span></span></div>
+          <div class="member"><b>יעקב סובולב</b> <span>· <span dir="ltr">GenAI Developer</span></span></div>
+          <div class="member"><b>אבירם אהרוני</b> <span>· <span dir="ltr">Data Analyst</span></span></div>
+          <div class="wg-note">הממשק המרכזי: ניצן מנהלת פרומפטים, RAG ו־Guardrails בממשקים שיוצר ידידיה כמתכלל — <a data-jd="ai2027">ניהול מערכות AI ▸</a></div>
+        </div>
+      </div>
+
+      <div class="team">
+        <div class="team-head">
+          <div class="t-name">צוות דאטה</div>
+          <div class="t-domain">אנליטיקות למידה, דשבורדים ונתונים</div>
+        </div>
+        <div class="team-body">
+          <div class="member"><b>אבירם אהרוני</b> <span>· אחראי טכנולוגי</span></div>
+          <div class="member"><b>מאיה בר</b> <span>· אחראית <span dir="ltr">Product</span></span></div>
+          <div class="member"><b>ידידיה הריס</b> <span>· תשתיות ולוגים</span></div>
+          <div class="member"><b>עינת נוטע קורן</b> <span>· מומחית הערכה</span></div>
+          <div class="member"><b>אלה אנגל</b> <span>· אנליטיקות למידה</span></div>
+          <div class="wg-note">מדדים, אנליטיקות למידה, דשבורדים ופרופיל לומד.</div>
+        </div>
+      </div>
+
+      <div class="team">
+        <div class="team-head">
+          <div class="t-name">צוות מוצר</div>
+          <div class="t-domain">אפיון, תעדוף וניהול הפיתוח</div>
+        </div>
+        <div class="team-body">
+          <div class="member"><b>מנהלות המוצר</b> <span>· מובילות את הצוות — למידה · ניהול פדגוגי</span></div>
+          <div class="member"><b>ניצן רוזנפלד</b> <span>· <span dir="ltr">AI Product</span></span></div>
+          <div class="member"><b>מאיה בר</b> <span>· בהיבט ההערכה והפדגוגיה</span></div>
+          <div class="member"><b>יגאל זמיר</b> <span>· משוב משתמשים</span></div>
+          <div class="wg-note">ממשקי ספקים: לכל ספק — לוג'ינט (פיתוח), מיוז (עיצוב), 200אפס — נקבעת כתובת מובילה אחת מצוות המוצר.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="cadence">
+      <b>כל צוות עבודה</b> מנהל את תוכנית העבודה והסדירויות שלו · פירוט הסדירויות המשותפות בלשונית <b>סדירויות</b>.
+    </div>
+  </div>
+
+  <!-- ============ לשונית 3: תהליכי היגוי טכנולוגי ============ -->
+  
+
+  <!-- ============ לשונית 3: סדירויות ============ -->
+  <div class="tabpane" id="t3">
+    <div class="pane-note">לצד תוכנית העבודה והסדירויות של כל צוות עבודה, אלו המפגשים הקבועים המשותפים לצוות הטכנולוגי.</div>
+
+    <div class="wg-row">
+      <div class="team">
+        <div class="team-head">
+          <div class="t-name">צוות טכנולוגי מוביל</div>
+          <div class="t-domain">וויקלי · יום ראשון 09:00–09:45</div>
+        </div>
+        <div class="team-body">
+          <div class="member"><b>ידידיה הריס</b> · <b>ניצן רוזנפלד</b> · <b>מאיה בר</b> · <b>אבירם אהרוני</b> · <b>יגאל זמיר</b> · <b>רונה סדן</b></div>
+          <div class="wg-note">פתיחת שבוע: מצב התכולה, חסמים והחלטות חוצות־צוותים.</div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="sec">ימים מרוכזים — לשריין ביומן</h2>
+    <div class="pane-note">ימי רביעי, שנת הלימודים תשפ"ז — לשריין ביומן. לא בכל יום רביעי ניפגש כולנו; יישלח בהמשך לו"ז מפורט עם הרכב הצוות שייפגש.</div>
+    <div class="tablewrap">
+      <table class="sched">
+        <thead>
+          <tr><th>תאריך</th><th>תאריך עברי</th><th>סטטוס</th><th>הערות</th></tr>
+        </thead>
+        <tbody>
+            <tr><td class="d">02.09.2026</td><td class="h">כ׳ אלול תשפ״ו</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">09.09.2026</td><td class="h">כ״ז אלול תשפ״ו</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">16.09.2026</td><td class="h">ה׳ תשרי תשפ״ז</td><td><span class="st dev">יום עם מפתחים</span></td><td class="n"></td></tr>
+            <tr><td class="d">23.09.2026</td><td class="h">י״ב תשרי תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n">בין יום כיפור לחופשת סוכות — יום לימודים רגיל</td></tr>
+            <tr class="off"><td class="d">30.09.2026</td><td class="h">י״ט תשרי תשפ״ז</td><td><span class="st off">חופשה</span></td><td class="n">חול המועד סוכות (חופשה: 25.9–3.10)</td></tr>
+            <tr><td class="d">07.10.2026</td><td class="h">כ״ו תשרי תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">14.10.2026</td><td class="h">ג׳ חשון תשפ״ז</td><td><span class="st dev">יום עם מפתחים</span></td><td class="n"></td></tr>
+            <tr><td class="d">21.10.2026</td><td class="h">י׳ חשון תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">28.10.2026</td><td class="h">י״ז חשון תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">04.11.2026</td><td class="h">כ״ד חשון תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">11.11.2026</td><td class="h">א׳ כסלו תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">18.11.2026</td><td class="h">ח׳ כסלו תשפ״ז</td><td><span class="st dev">יום עם מפתחים</span></td><td class="n"></td></tr>
+            <tr><td class="d">25.11.2026</td><td class="h">ט״ו כסלו תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">02.12.2026</td><td class="h">כ״ב כסלו תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr class="off"><td class="d">09.12.2026</td><td class="h">כ״ט כסלו תשפ״ז</td><td><span class="st off">חופשה</span></td><td class="n">חנוכה (חופשה: 5.12–12.12)</td></tr>
+            <tr><td class="d">16.12.2026</td><td class="h">ו׳ טבת תשפ״ז</td><td><span class="st dev">יום עם מפתחים</span></td><td class="n"></td></tr>
+            <tr><td class="d">23.12.2026</td><td class="h">י״ג טבת תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">30.12.2026</td><td class="h">כ׳ טבת תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">06.01.2027</td><td class="h">כ״ז טבת תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">13.01.2027</td><td class="h">ה׳ שבט תשפ״ז</td><td><span class="st dev">יום עם מפתחים</span></td><td class="n"></td></tr>
+            <tr><td class="d">20.01.2027</td><td class="h">י״ב שבט תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">27.01.2027</td><td class="h">י״ט שבט תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">03.02.2027</td><td class="h">כ״ו שבט תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">10.02.2027</td><td class="h">ג׳ אדר א׳ תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">17.02.2027</td><td class="h">י׳ אדר א׳ תשפ״ז</td><td><span class="st dev">יום עם מפתחים</span></td><td class="n"></td></tr>
+            <tr><td class="d">24.02.2027</td><td class="h">י״ז אדר א׳ תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">03.03.2027</td><td class="h">כ״ד אדר א׳ תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">10.03.2027</td><td class="h">א׳ אדר ב׳ תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">17.03.2027</td><td class="h">ח׳ אדר ב׳ תשפ״ז</td><td><span class="st dev">יום עם מפתחים</span></td><td class="n"></td></tr>
+            <tr class="off"><td class="d">24.03.2027</td><td class="h">ט״ו אדר ב׳ תשפ״ז</td><td><span class="st off">חופשה</span></td><td class="n">שושן פורים (חופשת פורים: 23.3–24.3)</td></tr>
+            <tr><td class="d">31.03.2027</td><td class="h">כ״ב אדר ב׳ תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">07.04.2027</td><td class="h">כ״ט אדר ב׳ תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n">שבוע אחרון לפני חופשת פסח (מתחילה 13.4)</td></tr>
+            <tr><td class="d">14.04.2027</td><td class="h">ז׳ ניסן תשפ״ז</td><td><span class="st dev">יום עם מפתחים</span></td><td class="n">חל בתוך חופשת פסח (חופשה: 13.4–28.4)</td></tr>
+            <tr class="off"><td class="d">21.04.2027</td><td class="h">י״ד ניסן תשפ״ז</td><td><span class="st off">חופשה</span></td><td class="n">ערב פסח</td></tr>
+            <tr class="off"><td class="d">28.04.2027</td><td class="h">כ״א ניסן תשפ״ז</td><td><span class="st off">חופשה</span></td><td class="n">שביעי של פסח</td></tr>
+            <tr><td class="d">05.05.2027</td><td class="h">כ״ח ניסן תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr class="off"><td class="d">12.05.2027</td><td class="h">ה׳ אייר תשפ״ז</td><td><span class="st off">חופשה</span></td><td class="n">יום העצמאות</td></tr>
+            <tr><td class="d">19.05.2027</td><td class="h">י״ב אייר תשפ״ז</td><td><span class="st dev">יום עם מפתחים</span></td><td class="n"></td></tr>
+            <tr><td class="d">26.05.2027</td><td class="h">י״ט אייר תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">02.06.2027</td><td class="h">כ״ו אייר תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">09.06.2027</td><td class="h">ד׳ סיון תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n">למחרת (10.6) מתחילה חופשת שבועות</td></tr>
+            <tr><td class="d">16.06.2027</td><td class="h">י״א סיון תשפ״ז</td><td><span class="st dev">יום עם מפתחים</span></td><td class="n"></td></tr>
+            <tr><td class="d">23.06.2027</td><td class="h">י״ח סיון תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+            <tr><td class="d">30.06.2027</td><td class="h">כ״ה סיון תשפ״ז</td><td><span class="st tech">יום עבודה שלנו</span></td><td class="n"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== פופ-אפ ===== -->
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2 id="m-title"></h2>
+      <button class="modal-close" id="m-close" aria-label="סגירה">✕</button>
+    </div>
+    <div class="modal-body" id="m-body"></div>
+    <div class="modal-foot"><a id="m-src" href="#" target="_blank">למסמך המלא ב־Google Docs ↗</a></div>
+  </div>
+</div>
+
+<script>
+const JD = {
+
+  ai2027: {
+    title: "ניהול מערכות AI בצורה אחודה — ידידיה הריס וניצן רוזנפלד (Prismind 2027)",
+    src: "https://docs.google.com/document/d/1LT60W_juY_tS6M1AoAgjgSt9dErn9jc-uEi1eCmXia0/edit",
+    body: `<h3>ידידיה — AI Tech Lead</h3>
+<p>אחריות טכנולוגית מייעצת ברמת הרשת: הגדרת הארכיטקטורה, מתן ייעוץ מקצועי ובחינת היתכנות (PoC) עבור יוזמות וכלי AI רוחביים ברשת, בהתאם לתיעדוף המשימות ובכפוף למשאבי הפיתוח הזמינים.</p>
+<p>מתכלל את כלי ה־AI בסביבת לוג'ינט, 200אפס וכלים שפותחו בצוות ה־AI: סוכני תלמיד/מורה/אנגלית, אזור למידה ותרגול עם AI, מחולל בוטים, משחק AI, יצירת תמונה, תיוג תוכן, רכיב הקראה וסימומנטור — לצד תשתית של פרופיל לומד, עיבוד תכנים (Media-to-Text) ו־LTI.</p>
+<p>באמצעות המערכות: AI Gateway · ניהול פרומפטים · ניתוב מודלים · Guardrails · RAG · תהליכי אבלואציה · Observability ולוגים · דשבורד שימוש ועלויות · תשתיות אבטחה · ובהמשך שכבת MCP/Connectors.</p>
+<h3>ניצן — AI Product</h3>
+<p>טיוב מערכות ה־AI: בדיקות על כלל הכלים, תכנון וניהול תהליכי אבלואציה כולל השוואה לשיפוט אנושי, משוב משתמשים וניטור שימוש. ניהול פרומפטים, RAG ו־Guardrails בממשקים הייעודיים שנוצרים על ידי מתכלל המערכות (ידידיה) — זו נקודת החיבור המרכזית בין שני התפקידים.</p>
+<p>הטמעה: הנגשת מידע על אופן פעולת המערכות, ליווי צוותי פיתוח תוכן בשימוש ב־AI ובלמידה אדפטיבית. אפיון: כלי AI חדשים וגרסאות חדשות לכלים קיימים.</p>`
+  },
+  nitzan: {
+    title: "תיאור תפקיד — ניצן רוזנפלד · אפיון מערכות ופיתוח תוכן ממוקד AI",
+    src: "https://docs.google.com/document/d/1JTnr9xOMSueHlhco1dWpZOt-Ey6w_CN7yw76afOgOP4/edit",
+    body: `<h3>מהות התפקיד</h3>
+<ul><li>אפיון, בדיקת וטיוב כלי AI.</li>
+<li>פיתוח תכנים המיועדים ללמידה אדפטיבית / מודולרית.</li>
+<li>ליווי טכנופדגוגי של צוותי פיתוח תוכן.</li></ul>
+<h3>אפיון ודיוק פרומפטים של מערכות AI קיימות</h3>
+<p>משחק AI · הקראה (עברית, אנגלית) · Agent · מחולל בוטים · סימולטור למנטורים · פרומפט פדגוגי ליצירת תוכן.</p>
+<h3>טיוב והטמעה של מערכות AI</h3>
+<ul><li>הטמעת למידה אדפטיבית אצל צוותי הפיתוח, כולל ליווי ביצירת מסלולים ווריאציות.</li>
+<li>ניטור התכתבויות תלמידים עם ה־Agent, איתור בעיות ושיפור הפרומפטים וההקשר.</li>
+<li>כתיבת פרומפטים וטיוב מערכת AI ליצירת תכנים פדגוגיים.</li>
+<li>ליווי צוותי פיתוח תוכן בהטמעת שימוש ב־AI ביצירת תוכן.</li></ul>
+<h3>ממשקי עבודה</h3>
+<p>הצוות הטכנולוגי (מנהל הפיתוח, מנהלות המוצר והמתכנתים), מובילת הערכה דיגיטלית, הצוות הדיגיטלי וצוותים דיסציפלינריים. בתפקיד ה־AI Product — בצמוד לידידיה (ראו "ניהול מערכות AI").</p>`
+  },
+  maya: {
+    title: "תיאור תפקיד — מאיה בר · מנהלת תחום הערכה דיגיטלית",
+    src: "https://docs.google.com/document/d/1t1pdx8aDLuMCwNXHwitlz_ySWFZZx-z3rpe_AMsTMcg/edit",
+    body: `<h3>מהות התפקיד</h3>
+<p>ניהול והובלה של תהליכי ההערכה הדיגיטלית מקצה לקצה. התפקיד מהווה חוליה מקשרת בין החזון הפדגוגי לבין הפיתוח הטכנולוגי, ומשלב ניתוח נתונים מתקדם, עבודה עם מודלי AI וחיבור הדוק לשטח.</p>
+<h3>עבודה מול צוות פדגוגי, מלווים ומפתחי תוכן (50%)</h3>
+<ul><li>פיתוח הערכה מבוססת AI — תפיסות ותהליכי הערכה של למידה בדגש דיגיטלי.</li>
+<li>משוב חכם ופרסונליזציה — ליווי והטמעת כלי AI למישוב, מחוונים והערכה אדפטיבית.</li>
+<li>חיבור לשטח — עבודה שוטפת מול מפתחי תוכן ומלווים בבתי הספר.</li></ul>
+<h3>ניהול פרויקט הערכה דיגיטלית בפיתוח הטכנולוגי (50%)</h3>
+<ul><li>אנליטיקות למידה — פיתוח כלל המדדים, ברמה התיאורטית וברמת הלוגים.</li>
+<li>דשבורדים למורים, תלמידים, בעלי תפקידים וצוותי מטה.</li>
+<li>מחוון פדגוגי על תוכן בדיסציפלינות שונות, שיוצג בבילדר.</li>
+<li>בדיקה וטיוב כלי AI: מישוב, צ'אטבוט, תוכן מג'ונרט.</li>
+<li>ניהול אפיון "פרופיל הלומד" ו"פרופיל המורה", שאלונים ומבדקים.</li></ul>`
+  },
+
+
+  shonatan: {
+    title: "הגדרת תפקיד — מפתח/ת תוכן דיגיטלי (הצוות הדיגיטלי)",
+    src: "https://docs.google.com/document/d/1TGGWgDzma3J-7a7Uaozxk6aR-CiS1CwSKkZ-p5cUM0E/edit",
+    body: `<h3>מהות התפקיד</h3>
+<p>ראיית על טכנו־פדגוגית המשלבת בין הבנת חומרי הגלם וניתוח צרכים לבין פיתוח טכנולוגי בפועל, כחלק בלתי נפרד מפעילות הצוות הדיגיטלי — מתוך שיתוף פעולה הדוק עם חברי הצוות, למענה מדויק לאתגרי הלמידה ויישום עקרונות של למידה פעילה תוך הפחתת עומס קוגניטיבי.</p>
+<h3>תחומי אחריות מרכזיים</h3>
+<ul><li><b>חשיבה טכנו־פדגוגית ואפיון צרכים:</b> למידה משותפת עם צוותי הדיסציפלינות, זיהוי צרכים וגיבוש פתרונות למידה טכנולוגיים.</li>
+<li><b>פיתוח פתרונות דיגיטליים ופרויקטים רוחביים:</b> יצירה ופיתוח של תוצרי למידה ואפיון ראשוני לתוצרי המשך.</li>
+<li><b>הובלת פרויקטים רחבים והדרכת מפתחים:</b> כגון מחולל משחקים וסביבות עבודה מתקדמות, בניית מערכי הדרכה והכשרות.</li>
+<li><b>עבודת צוות:</b> סנכרון תמידי עם הצוות הדיגיטלי ושילוב כוחות בין פיתוח, תוכן ופדגוגיה.</li></ul>
+<h3>מסגרת</h3>
+<p>עבודה מהבית בימי שני ורביעי · 12 ימי פיתוח מרוכזים בשנה עם צוותי הפיתוח · כחמישה מפגשי צוות נוספים בשנה.</p>`
+  }
+};
+
+/* פופ-אפ */
+const overlay = document.getElementById('overlay');
+const mTitle = document.getElementById('m-title');
+const mBody  = document.getElementById('m-body');
+const mSrc   = document.getElementById('m-src');
+function openJD(key){
+  const d = JD[key];
+  if(!d) return;
+  mTitle.textContent = d.title;
+  mBody.innerHTML = d.body;
+  mSrc.href = d.src;
+  overlay.classList.add('on');
+}
+document.querySelectorAll('[data-jd]').forEach(el=>{
+  el.addEventListener('click', e=>{ e.preventDefault(); openJD(el.dataset.jd); });
+});
+document.getElementById('m-close').addEventListener('click', ()=>overlay.classList.remove('on'));
+overlay.addEventListener('click', e=>{ if(e.target===overlay) overlay.classList.remove('on'); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') overlay.classList.remove('on'); });
+
+/* לשוניות */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('on'));
+    document.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('on'));
+    btn.classList.add('on');
+    document.getElementById(btn.dataset.tab).classList.add('on');
+  });
+});
+</script>
+</body>
+</html>
